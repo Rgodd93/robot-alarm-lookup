@@ -2,7 +2,7 @@
 
 **[Open the app](https://rgodd93.github.io/robot-alarm-lookup/)**
 
-A static installable web app for the FANUC and Yaskawa alarm references. No backend, dependencies, API key, or build command.
+A static installable web app for the big yellow and blue alarm references. No backend, dependencies, API key, or build command.
 
 ## How to use it
 
