@@ -4,6 +4,8 @@
   const $=id=>document.getElementById(id);
   const file=$("file"), query=$("search"), results=$("results"), status=$("status"), notice=$("notice");
   const filters=[...document.querySelectorAll("[data-filter]")];
+  // Compatible with a cached search bundle that still uses the old Yaskawa ID.
+  const yaskawaKey=Object.hasOwn(controllers,"yaskawa") ? "yaskawa" : "dx100";
   const fmt=new Intl.NumberFormat();
   const narrow=matchMedia("(max-width: 600px)");
   const alarmPage=$("alarm-page");
@@ -193,7 +195,8 @@
   $("clear").addEventListener("click",()=>{query.value="";clearTimeout(timer);refresh();query.focus();});
   $("more").addEventListener("click",renderPage);
   for(const b of filters) b.addEventListener("click",()=>{
-    active=b.dataset.filter;
+    const key=b.dataset.filter;
+    active=(key==="yaskawa"||key==="dx100") ? yaskawaKey : key;
     for(const c of filters)c.setAttribute("aria-pressed",String(c===b));
     clearTimeout(timer);refresh();
   });
@@ -208,7 +211,7 @@
     try{await e.prompt();}catch{inform("Use your browser menu to install the app.");}
   });
   window.addEventListener("appinstalled",()=>{$("install").hidden=true;});
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=5", {updateViaCache:"none"}).catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=6", {updateViaCache:"none"}).catch(()=>{});
   async function readPack(key){
     try {
       const p=await dataStore("readonly",s=>s.get(key));

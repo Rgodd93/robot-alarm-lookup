@@ -1,6 +1,7 @@
 "use strict";
 (() => {
-  const controllers = Object.freeze({fanuc:"FANUC", dx100:"Yaskawa"});
+  const controllers = Object.freeze({fanuc:"FANUC", yaskawa:"Yaskawa"});
+  const controllerId = id => id === "dx100" ? "yaskawa" : id;
   const normalize = s => s.normalize("NFKC").toLowerCase().replace(/[‐‑‒–—−]/g,"-").replace(/\s+/g," ").trim();
   const compact = s => s.replace(/[^a-z0-9]/g,"");
   const limit = 50000;
@@ -10,7 +11,7 @@
     }
     for (const row of payload.rows) {
       if (!Array.isArray(row) || row.length !== 9 || row.some(v=>typeof v !== "string" || v.length > 40000) ||
-          !Object.hasOwn(controllers,row[0]) || !row[1].trim() || !row[3].trim()) {
+          !Object.hasOwn(controllers,controllerId(row[0])) || !row[1].trim() || !row[3].trim()) {
         throw new Error("The data file contains an invalid alarm row.");
       }
     }
@@ -19,13 +20,13 @@
   function index(rows) {
     return rows.map((original, i) => {
       // Generalize the model name in displayed Yaskawa prose without touching the source pack.
-      const row = original[0] === "dx100"
-        ? original.map((v,j)=>[3,4,6,7,8].includes(j) ? v.replace(/\bDX[\s-]*100\b/gi,"controller") : v)
+      const row = controllerId(original[0]) === "yaskawa"
+        ? original.map((v,j)=>j===0 ? "yaskawa" : [3,4,6,7,8].includes(j) ? v.replace(/\bDX[\s-]*100\b/gi,"controller") : v)
         : original;
       const [controller, code, type, message, contents, sub, subContents, cause, remedy] = row;
       const c = normalize(code), s = normalize(sub), title = normalize(message);
       const name = normalize(controllers[controller]);
-      const numeric = controller === "dx100" ? c.replace(/^0+(?=\d)/,"") : "";
+      const numeric = controller === "yaskawa" ? c.replace(/^0+(?=\d)/,"") : "";
       const rangeMatch = /^kalm-(\d+)-kalm-(\d+)$/.exec(c);
       const range = rangeMatch && rangeMatch.slice(1).map(Number);
       const all = [c,compact(c),numeric,s,compact(s),title,name,type,contents,subContents,cause,remedy].map(normalize).join(" ");
@@ -33,6 +34,7 @@
     });
   }
   function search(entries, input, filter="all") {
+    filter=controllerId(filter);
     const q = normalize(input).slice(0,150);
     if (!q) return [];
     const tokens = q.split(" ").filter(Boolean);
@@ -44,7 +46,7 @@
     const groups = new Map();
     for (const e of entries) {
       if (filter!=="all" && e.controller!==filter) continue;
-      if (pair && (e.controller!=="dx100" || e.numeric!==pair[1].replace(/^0+(?=\d)/,"") || e.s!==pair[2])) continue;
+      if (pair && (e.controller!=="yaskawa" || e.numeric!==pair[1].replace(/^0+(?=\d)/,"") || e.s!==pair[2])) continue;
       const exact = e.c===q || (codeOnly && e.condensed===qShort) || (numeric!==null && e.numeric===numeric);
       const inRange = qRange && e.range && +qRange[1]>=e.range[0] && +qRange[1]<=e.range[1];
       if (!exact && !inRange && !tokens.every(t=>e.all.includes(t))) continue;
