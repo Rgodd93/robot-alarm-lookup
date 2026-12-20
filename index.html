@@ -8,20 +8,19 @@
 <meta name="description" content="Offline alarm lookup for FANUC R-30iB and Yaskawa DX100.">
 <title>Robot Alarm Lookup</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./assets/icon-192.png">
-<link rel="icon" href="./assets/icon-192.png">
-<link rel="stylesheet" href="./style.css">
+<link rel="apple-touch-icon" href="./assets/arm-icon-192.png">
+<link rel="icon" href="./assets/arm-icon-192.png">
+<link rel="stylesheet" href="./style.css?v=2">
 <script src="./search.js" defer></script>
-<script src="./app.js" defer></script>
+<script src="./app.js?v=2" defer></script>
 </head>
 <body>
 <header class="top"><div class="frame top-inner">
-  <div class="brand"><img alt="" src="./assets/icon-192.png" width="38" height="38"><div>Robot Alarm Lookup <span>MAINTENANCE REFERENCE</span></div></div>
-  <div class="actions"><button id="install" hidden>Install app</button><button id="import">Import data</button><input hidden id="file" type="file" accept=".json,application/json"></div>
+  <div class="brand"><img alt="" src="./assets/arm-icon-192.png" width="38" height="38"><div>Robot Alarm Lookup <span>MAINTENANCE REFERENCE</span></div></div>
+  <div class="actions"><button id="install" hidden>Install app</button><input hidden id="file" type="file" accept=".json,application/json"></div>
 </div></header>
 <main class="frame">
-  <section class="intro" aria-labelledby="title">
-    <p class="eyebrow">FANUC R-30iB / R-30iB Mate &nbsp;·&nbsp; Yaskawa DX100</p>
+  <section id="lookup" class="intro" hidden aria-labelledby="title">
     <h1 id="title">Find an alarm</h1>
     <p class="lead">Search by code, message, cause, or remedy. Enter a DX100 code and subcode together to narrow the results.</p>
     <div class="search-line"><label class="sr" for="search">Alarm code or keywords</label><input id="search" type="search" placeholder="Try SRVO-023, 0020 20, or encoder" maxlength="150" autocomplete="off" spellcheck="false"><button id="clear" hidden>Clear</button></div>
@@ -33,13 +32,13 @@
   </section>
   <p id="notice" class="notice" role="status"></p>
   <p id="status" class="status" aria-live="polite"></p>
-  <section id="empty" class="empty" aria-label="Get started">
-    <h2>Import your alarm lists</h2>
+  <section id="empty" class="empty" aria-labelledby="setup-title" hidden>
+    <h1 id="setup-title">Set up on this device</h1>
     <p>Select the separate <strong>robot-alarms-data.json</strong> file once on each device. It stays in this browser and is not uploaded.</p>
-    <button id="empty-import" class="primary">Choose alarm data</button>
+    <button id="empty-import" class="primary">Choose alarm file</button>
   </section>
   <section id="results" aria-label="Alarm results"></section>
   <button id="more" hidden>Show more results</button>
 </main>
-<footer class="frame footer"><span>Reference only. Verify the controller, software revision, and your site’s procedures before acting.</span><button id="remove" hidden>Remove saved data</button></footer>
+<footer class="frame footer"><span>Reference only. Verify the controller, software revision, and your site’s procedures before acting.</span><div class="device"><button id="settings" type="button" aria-expanded="false" aria-controls="device-panel" hidden>Device settings</button><div id="device-panel" class="device-panel" hidden><button id="replace" type="button">Replace alarm file</button><button id="remove" type="button">Remove saved data</button></div></div></footer>
 </body></html>

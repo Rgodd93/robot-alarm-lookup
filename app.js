@@ -39,7 +39,9 @@
   }
   function refresh(){
     $("empty").hidden=entries.length>0;
-    $("remove").hidden=!entries.length;
+    $("lookup").hidden=!entries.length;
+    $("settings").hidden=!entries.length;
+    if (!entries.length) showSettings(false);
     $("clear").hidden=!query.value;
     results.replaceChildren();
     shown=0;
@@ -97,11 +99,16 @@
     results.append(fragment);
     $("more").hidden=shown>=groups.length;
   }
-  for (const b of [$("import"),$("empty-import")]) b.addEventListener("click",()=>file.click());
+  function showSettings(open){
+    $("settings").setAttribute("aria-expanded",String(open));
+    $("device-panel").hidden=!open;
+  }
+  $("settings").addEventListener("click",()=>showSettings($("device-panel").hidden));
+  for (const b of [$("replace"),$("empty-import")]) b.addEventListener("click",()=>file.click());
   file.addEventListener("change",async()=>{
     const f=file.files[0];file.value="";
     if(!f)return;
-    $("import").disabled=true;$("empty-import").disabled=true;
+    $("replace").disabled=true;$("empty-import").disabled=true;
     try {
       if(f.size>25_000_000)throw new Error("Choose a data file smaller than 25 MB.");
       const payload=JSON.parse(await f.text());
@@ -111,16 +118,16 @@
       try {await dataStore("readwrite",s=>s.put(payload,"alarm-pack"));}catch{persist=false;}
       entries=incoming;saved=persist;
       inform(persist?"Alarm data saved in this browser.":"Data is loaded for this session only. This browser didn’t allow saving it.");
-      refresh();query.focus();
+      showSettings(false);refresh();query.focus();
     } catch(error) {
       inform(error instanceof SyntaxError?"This isn’t valid JSON. Choose the separate robot-alarms-data.json file.":error.message,true);
-    } finally {$("import").disabled=false;$("empty-import").disabled=false;}
+    } finally {$("replace").disabled=false;$("empty-import").disabled=false;}
   });
   $("remove").addEventListener("click",async()=>{
-    if(!confirm("Remove the alarm data from this browser? You can reimport it later."))return;
+    if(!confirm("Remove the alarm data from this browser? You can set it up again later."))return;
     try {
       if(saved)await dataStore("readwrite",s=>s.delete("alarm-pack"));
-      saved=false;entries=[];query.value="";refresh();inform("Alarm data removed from this browser.");
+      saved=false;entries=[];query.value="";refresh();inform("Alarm data removed from this browser.");$("empty-import").focus();
     }catch{inform("Couldn’t remove the stored data. Try again or clear this site’s browser data.",true);}
   });
   query.addEventListener("input",()=>{
