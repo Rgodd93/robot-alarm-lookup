@@ -5,8 +5,13 @@
   const file=$("file"), query=$("search"), results=$("results"), status=$("status"), notice=$("notice");
   const filters=[...document.querySelectorAll("[data-filter]")];
   const fmt=new Intl.NumberFormat();
+  const narrow=matchMedia("(max-width: 600px)");
+  const alarmPage=$("alarm-page");
+  let alarmOpen=null, listScroll=0;
+  const detailKey="robotAlarmDetail";
+  if(history.state?.[detailKey]) history.replaceState(null,"");
   let active="all", entries=[], groups=[], shown=0, timer=0, installEvent=null;
-  let saved=false, dbConnection=null;
+  let saved=false, usingImport=false, publicRows=[], dbConnection=null;
   const pageSize=24;
   const make=(tag,text,cls)=>{
     const e=document.createElement(tag);
@@ -41,6 +46,7 @@
     $("empty").hidden=entries.length>0;
     $("lookup").hidden=!entries.length;
     $("settings").hidden=!entries.length;
+    $("remove").hidden=!usingImport;
     if (!entries.length) showSettings(false);
     $("clear").hidden=!query.value;
     results.replaceChildren();
@@ -58,22 +64,66 @@
       : "No alarms found. Try a shorter code or select All controllers.";
     renderPage();
   }
-  function addField(dl,label,value,allowBlank=false){
+  function addField(dl,label,value,allowBlank=false,block=false){
     if(!value&&!allowBlank)return;
-    dl.append(make("dt",label),make("dd",value||"Not specified",value?"":"blank"));
+    const dt=make("dt",label), dd=make("dd",value||"Not specified",value?"":"blank");
+    if(!block){dl.append(dt,dd);return;}
+    const field=make("div",undefined,label==="Remedy"?"alarm-field alarm-remedy":"alarm-field");
+    field.append(dt,dd);dl.append(field);
   }
-  function renderItem(hit, manyTitles) {
+  function renderItem(hit, manyTitles, mobile=false) {
     const [ctl,,type,msg,contents,sub,meaning,cause,remedy]=hit.entry.row;
     const div=make("div",undefined,"record");
     if (sub || manyTitles) div.append(make("h3", sub ? "Subcode "+sub+(manyTitles?" · "+msg:"") : msg));
     const dl=make("dl");
-    if (ctl==="fanuc") addField(dl,"Type / severity",type,true);
-    addField(dl,"Contents",contents);
-    addField(dl,"Subcode meaning",meaning);
-    addField(dl,"Cause",cause,true);addField(dl,"Remedy",remedy,true);
+    if (ctl==="fanuc") addField(dl,"Type / severity",type,!mobile,mobile);
+    addField(dl,"Contents",contents,false,mobile);
+    addField(dl,"Subcode meaning",meaning,false,mobile);
+    addField(dl,"Cause",cause,true,mobile);addField(dl,"Remedy",remedy,true,mobile);
     div.append(dl);
     return div;
   }
+  function showAlarm(group, trigger, push=true){
+    if(!narrow.matches || alarmOpen)return;
+    if(push) history.pushState({[detailKey]:group.key},"");
+    listScroll=window.scrollY;
+    alarmOpen={key:group.key,trigger};
+    const first=group.items[0].entry;
+    $("alarm-brand").textContent=controllers[first.controller];
+    $("alarm-code").textContent=first.code;
+    $("alarm-message").textContent=first.row[3];
+    const parts=document.createDocumentFragment();
+    const manyTitles=new Set(group.items.map(hit=>hit.entry.row[3])).size>1;
+    for(const hit of group.items)parts.append(renderItem(hit,manyTitles,true));
+    $("alarm-fields").replaceChildren(parts);
+    $("alarm-count").textContent=group.items.length===1?"1 matching entry":fmt.format(group.items.length)+" matching entries";
+    $("search-page").hidden=true;$("search-footer").hidden=true;alarmPage.hidden=false;
+    $("alarm-code").focus({preventScroll:true});window.scrollTo(0,0);
+  }
+  function restoreList(){
+    if(!alarmOpen)return;
+    const {key,trigger}=alarmOpen;
+    alarmOpen=null;
+    alarmPage.hidden=true;$("search-page").hidden=false;$("search-footer").hidden=false;
+    const target=trigger?.isConnected ? trigger : Array.from(results.querySelectorAll("summary")).find(el=>el.dataset.alarmKey===key);
+    (target || query).focus({preventScroll:true});
+    window.scrollTo(0,listScroll);
+  }
+  function closeAlarm(){
+    if(!alarmOpen)return;
+    if(history.state?.[detailKey]) history.back();
+    else restoreList();
+  }
+  $("alarm-back").addEventListener("click",closeAlarm);
+  window.addEventListener("popstate",event=>{
+    const key=event.state?.[detailKey];
+    if(!key||!narrow.matches){restoreList();return;}
+    const group=groups.find(g=>g.key===key);
+    if(group)showAlarm(group,null,false);
+  });
+  narrow.addEventListener("change",event=>{
+    if(!event.matches && alarmOpen){restoreList();if(history.state?.[detailKey]) history.back();}
+  });
   function card(group){
     const first=group.items[0].entry;
     const d=make("details"), sm=make("summary");
@@ -82,6 +132,10 @@
     const title=make("span",first.row[3],"alarm-title");
     title.append(make("small",group.items.length+" "+(group.items.length===1?"entry":"entries")+(first.s?" · Subcode "+first.row[5]:"")));
     sm.append(key,title);d.append(sm);
+    sm.dataset.alarmKey=group.key;
+    sm.addEventListener("click",event=>{
+      if(narrow.matches){event.preventDefault();showAlarm(group,sm);}
+    });
     d.addEventListener("toggle",()=>{
       if (!d.open||d.childElementCount>1)return;
       const unique=new Set(group.items.map(x=>x.entry.row[3])).size>1;
@@ -89,7 +143,7 @@
       for (const hit of group.items) frag.append(renderItem(hit,unique));
       d.append(frag);
     });
-    if (groups.length===1) d.open=true;
+    if (groups.length===1 && !narrow.matches) d.open=true;
     return d;
   }
   function renderPage(){
@@ -116,7 +170,7 @@
       const incoming=index(rows);
       let persist=true;
       try {await dataStore("readwrite",s=>s.put(payload,"alarm-pack"));}catch{persist=false;}
-      entries=incoming;saved=persist;
+      entries=incoming;saved=persist;usingImport=true;
       inform(persist?"Alarm data saved in this browser.":"Data is loaded for this session only. This browser didn’t allow saving it.");
       showSettings(false);refresh();query.focus();
     } catch(error) {
@@ -124,10 +178,12 @@
     } finally {$("replace").disabled=false;$("empty-import").disabled=false;}
   });
   $("remove").addEventListener("click",async()=>{
-    if(!confirm("Remove the alarm data from this browser? You can set it up again later."))return;
+    if(!confirm("Remove your imported file from this browser? The shared list will still be available if it has loaded."))return;
     try {
       if(saved)await dataStore("readwrite",s=>s.delete("alarm-pack"));
-      saved=false;entries=[];query.value="";refresh();inform("Alarm data removed from this browser.");$("empty-import").focus();
+      saved=false;usingImport=false;entries=publicRows;query.value="";
+      showSettings(false);refresh();inform("Imported file removed.");
+      (entries.length ? query : $("empty-import")).focus();
     }catch{inform("Couldn’t remove the stored data. Try again or clear this site’s browser data.",true);}
   });
   query.addEventListener("input",()=>{
@@ -142,6 +198,7 @@
     clearTimeout(timer);refresh();
   });
   document.addEventListener("keydown",e=>{
+    if(alarmOpen){if(e.key==="Escape"){e.preventDefault();closeAlarm();}return;}
     if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)){e.preventDefault();query.focus();}
   });
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;$("install").hidden=false;});
@@ -151,12 +208,29 @@
     try{await e.prompt();}catch{inform("Use your browser menu to install the app.");}
   });
   window.addEventListener("appinstalled",()=>{$("install").hidden=true;});
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=3", {updateViaCache:"none"}).catch(()=>{});
-  (async()=>{
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=5", {updateViaCache:"none"}).catch(()=>{});
+  async function readPack(key){
     try {
-      const p=await dataStore("readonly",s=>s.get("alarm-pack"));
-      if(p){entries=index(validate(p));saved=true;}
-    }catch{}
-    refresh();
+      const p=await dataStore("readonly",s=>s.get(key));
+      return p ? index(validate(p)) : [];
+    }catch{return [];}
+  }
+  (async()=>{
+    const [custom,cached] = await Promise.all([readPack("alarm-pack"),readPack("public-pack")]);
+    if (custom.length){entries=custom;usingImport=true;saved=true;}
+    publicRows=cached;
+    if (!usingImport) entries=publicRows;
+    if (cached.length) $("download-data").hidden=false;
+    if (entries.length) refresh();
+    try {
+      const response=await fetch("./alarm-data.json",{cache:"no-cache",signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw new Error("Shared file unavailable.");
+      const p=await response.json();
+      publicRows=index(validate(p));
+      $("download-data").hidden=false;
+      if (!usingImport){entries=publicRows;refresh();}
+      try {await dataStore("readwrite",s=>s.put(p,"public-pack"));}
+      catch {if (!usingImport&&!cached.length) inform("The list is ready to search, but this browser couldn’t save it for offline use.");}
+    }catch{if (!entries.length) refresh();}
   })();
 })();

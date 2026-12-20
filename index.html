@@ -10,16 +10,16 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/arm-icon-192.png">
 <link rel="icon" href="./assets/arm-icon-192.png">
-<link rel="stylesheet" href="./style.css?v=2">
-<script src="./search.js?v=3" defer></script>
-<script src="./app.js?v=3" defer></script>
+<link rel="stylesheet" href="./style.css?v=5">
+<script src="./search.js?v=4" defer></script>
+<script src="./app.js?v=5" defer></script>
 </head>
 <body>
 <header class="top"><div class="frame top-inner">
   <div class="brand"><img alt="" src="./assets/arm-icon-192.png" width="38" height="38"><div>Robot Alarm Lookup <span>MAINTENANCE REFERENCE</span></div></div>
   <div class="actions"><button id="install" hidden>Install app</button><input hidden id="file" type="file" accept=".json,application/json"></div>
 </div></header>
-<main class="frame">
+<main id="search-page" class="frame">
   <section id="lookup" class="intro" hidden aria-labelledby="title">
     <h1 id="title">Find an alarm</h1>
     <p class="lead">Search by code, message, cause, or remedy.</p>
@@ -27,18 +27,27 @@
     <div class="filters" aria-label="Filter by controller" role="group">
       <button type="button" data-filter="all" aria-pressed="true">All controllers</button>
       <button type="button" data-filter="fanuc" aria-pressed="false">FANUC</button>
-      <button type="button" data-filter="dx100" aria-pressed="false">Yaskawa</button>
+      <button type="button" data-filter="yaskawa" aria-pressed="false">Yaskawa</button>
     </div>
   </section>
   <p id="notice" class="notice" role="status"></p>
-  <p id="status" class="status" aria-live="polite"></p>
+  <p id="status" class="status" aria-live="polite">Loading alarm lists…</p>
   <section id="empty" class="empty" aria-labelledby="setup-title" hidden>
     <h1 id="setup-title">Set up on this device</h1>
-    <p>Select the separate <strong>robot-alarms-data.json</strong> file once on each device. It stays in this browser and is not uploaded.</p>
+    <p>The shared alarm list couldn’t load. Try opening the app online again. If you already have an alarm JSON file, you can choose it below.</p>
     <button id="empty-import" class="primary">Choose alarm file</button>
   </section>
   <section id="results" aria-label="Alarm results"></section>
   <button id="more" hidden>Show more results</button>
 </main>
-<footer class="frame footer"><span>Reference only. Verify the controller, software revision, and your site’s procedures before acting.</span><div class="device"><button id="settings" type="button" aria-expanded="false" aria-controls="device-panel" hidden>Device settings</button><div id="device-panel" class="device-panel" hidden><button id="replace" type="button">Replace alarm file</button><button id="remove" type="button">Remove saved data</button></div></div></footer>
+<main id="alarm-page" class="frame alarm-page" aria-labelledby="alarm-code" hidden>
+  <button type="button" id="alarm-back" class="alarm-back"><span aria-hidden="true">‹</span> Back to results</button>
+  <p id="alarm-brand" class="alarm-brand"></p>
+  <h1 id="alarm-code" tabindex="-1"></h1>
+  <p id="alarm-message" class="alarm-message"></p>
+  <div id="alarm-fields"></div>
+  <p id="alarm-count" class="alarm-count"></p>
+  <p class="alarm-count">Verify the controller and follow your site’s procedures before acting.</p>
+</main>
+<footer id="search-footer" class="frame footer"><span>Reference only. Verify the controller, software revision, and your site’s procedures before acting.</span><div class="device"><a id="download-data" href="./alarm-data.json" download hidden>Download alarm data (JSON)</a><button id="settings" type="button" aria-expanded="false" aria-controls="device-panel" hidden>Device settings</button><div id="device-panel" class="device-panel" hidden><button id="replace" type="button">Use a different alarm file</button><button id="remove" type="button">Remove imported file</button></div></div></footer>
 </body></html>
