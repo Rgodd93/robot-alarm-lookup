@@ -7,7 +7,7 @@ A static installable web app for the big Yellow and Blue alarm references. No ba
 ## How to use it
 
 1. Enter an alarm code like `SRVO-294`, a code and subcode like `0020 50`, or a keyword like `encoder`.
-2. Search both brands or narrow the results to **FANUC** or **Yaskawa**.
+2. Search both brands or narrow the results to both major brands.
 3. Open a result to see the alarm message, possible cause, and recommended remedy, when available.
 
 ## Use it on your phone
