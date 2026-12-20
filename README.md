@@ -1,6 +1,6 @@
 # Robot Alarm Lookup
 
-A static installable web app for the FANUC R-30iB / R-30iB Mate and Yaskawa DX100 alarm references. No backend, dependencies, API key, or build command.
+A static installable web app for the FANUC and Yaskawa alarm references. No backend, dependencies, API key, or build command.
 
 ## Publish on GitHub Pages
 
@@ -29,4 +29,4 @@ From the unzipped folder, run `python -m http.server 8000` and open `http://loca
 
 ## Data contract
 
-The import is a JSON object with `schema: 1` and a `rows` array. Each row is an array of nine strings: controller ID (`fanuc` or `dx100`), code, type, message, contents, subcode, subcode meaning, cause, remedy. Use empty strings for unavailable fields and preserve leading zeros in codes. Importing replaces the previous pack on that browser.
+The import is a JSON object with `schema: 1` and a `rows` array. Each row is an array of nine strings: controller ID, code, type, message, contents, subcode, subcode meaning, cause, remedy. Use empty strings for unavailable fields and preserve leading zeros in codes. Importing replaces the previous pack on that browser.

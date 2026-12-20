@@ -151,7 +151,7 @@
     try{await e.prompt();}catch{inform("Use your browser menu to install the app.");}
   });
   window.addEventListener("appinstalled",()=>{$("install").hidden=true;});
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=3", {updateViaCache:"none"}).catch(()=>{});
   (async()=>{
     try {
       const p=await dataStore("readonly",s=>s.get("alarm-pack"));

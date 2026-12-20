@@ -1,8 +1,8 @@
 "use strict";
 const scope = self.registration.scope;
 const prefix = "robot-alarm-lookup:" + scope + ":";
-const version = prefix + "v2";
-const names = ["index.html","style.css?v=2","search.js","app.js?v=2","manifest.webmanifest","assets/arm-icon-192.png","assets/arm-icon-512.png"];
+const version = prefix + "v3";
+const names = ["index.html","style.css?v=2","search.js?v=3","app.js?v=3","manifest.webmanifest","assets/arm-icon-192.png","assets/arm-icon-512.png"];
 const urls = names.map(name => new URL(name, scope).href);
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -25,7 +25,7 @@ self.addEventListener("fetch", event => {
     const path = new URL(r.url).pathname;
     if (![new URL(scope).pathname,new URL("index.html", scope).pathname].includes(path)) return;
     event.respondWith((async () => {
-      try { const fresh = await fetch(r); if (fresh.ok) return fresh; } catch {}
+      try { const fresh = await fetch(r, {cache:"no-store"}); if (fresh.ok) return fresh; } catch {}
       return (await (await caches.open(version)).match(urls[0])) || Response.error();
     })());
   } else if (urls.includes(r.url)) {

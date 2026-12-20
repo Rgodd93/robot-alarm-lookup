@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const controllers = Object.freeze({fanuc:"FANUC", dx100:"Yaskawa DX100"});
+  const controllers = Object.freeze({fanuc:"FANUC", dx100:"Yaskawa"});
   const normalize = s => s.normalize("NFKC").toLowerCase().replace(/[‐‑‒–—−]/g,"-").replace(/\s+/g," ").trim();
   const compact = s => s.replace(/[^a-z0-9]/g,"");
   const limit = 50000;
@@ -17,7 +17,11 @@
     return payload.rows;
   }
   function index(rows) {
-    return rows.map((row, i) => {
+    return rows.map((original, i) => {
+      // Generalize the model name in displayed Yaskawa prose without touching the source pack.
+      const row = original[0] === "dx100"
+        ? original.map((v,j)=>[3,4,6,7,8].includes(j) ? v.replace(/\bDX[\s-]*100\b/gi,"controller") : v)
+        : original;
       const [controller, code, type, message, contents, sub, subContents, cause, remedy] = row;
       const c = normalize(code), s = normalize(sub), title = normalize(message);
       const name = normalize(controllers[controller]);
