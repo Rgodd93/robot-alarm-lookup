@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111c26">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Offline alarm lookup for FANUC R-30iB and Yaskawa DX100.">
+<title>Robot Alarm Lookup</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./search.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="frame top-inner">
+  <div class="brand"><img alt="" src="./assets/icon-192.png" width="38" height="38"><div>Robot Alarm Lookup <span>MAINTENANCE REFERENCE</span></div></div>
+  <div class="actions"><button id="install" hidden>Install app</button><button id="import">Import data</button><input hidden id="file" type="file" accept=".json,application/json"></div>
+</div></header>
+<main class="frame">
+  <section class="intro" aria-labelledby="title">
+    <p class="eyebrow">FANUC R-30iB / R-30iB Mate &nbsp;·&nbsp; Yaskawa DX100</p>
+    <h1 id="title">Find an alarm</h1>
+    <p class="lead">Search by code, message, cause, or remedy. Enter a DX100 code and subcode together to narrow the results.</p>
+    <div class="search-line"><label class="sr" for="search">Alarm code or keywords</label><input id="search" type="search" placeholder="Try SRVO-023, 0020 20, or encoder" maxlength="150" autocomplete="off" spellcheck="false"><button id="clear" hidden>Clear</button></div>
+    <div class="filters" aria-label="Filter by controller" role="group">
+      <button type="button" data-filter="all" aria-pressed="true">All controllers</button>
+      <button type="button" data-filter="fanuc" aria-pressed="false">FANUC</button>
+      <button type="button" data-filter="dx100" aria-pressed="false">Yaskawa DX100</button>
+    </div>
+  </section>
+  <p id="notice" class="notice" role="status"></p>
+  <p id="status" class="status" aria-live="polite"></p>
+  <section id="empty" class="empty" aria-label="Get started">
+    <h2>Import your alarm lists</h2>
+    <p>Select the separate <strong>robot-alarms-data.json</strong> file once on each device. It stays in this browser and is not uploaded.</p>
+    <button id="empty-import" class="primary">Choose alarm data</button>
+  </section>
+  <section id="results" aria-label="Alarm results"></section>
+  <button id="more" hidden>Show more results</button>
+</main>
+<footer class="frame footer"><span>Reference only. Verify the controller, software revision, and your site’s procedures before acting.</span><button id="remove" hidden>Remove saved data</button></footer>
+</body></html>
