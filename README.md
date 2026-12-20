@@ -1,15 +1,20 @@
 # Robot Alarm Lookup
 
+**[Open the app](YOUR_APP_URL)**
+
 A static installable web app for the FANUC and Yaskawa alarm references. No backend, dependencies, API key, or build command.
 
+## How to use it
 
-## Search
+1. Enter an alarm code like `SRVO-294`, a code and subcode like `0020 50`, or a keyword like `encoder`.
+2. Search both brands or narrow the results to **FANUC** or **Yaskawa**.
+3. Open a result to see the alarm message, possible cause, and recommended remedy, when available.
 
-- Try `SRVO-023`, `SRVO023`, `0020`, `0020 20`, or words from a message, cause, or remedy.
-- Use the controller filters to narrow the results. Expand an alarm to see its matching entries. Duplicate source entries and distinct subcodes are preserved.
-- FANUC severity is displayed only where the source manual specifies it. Missing values are not inferred.
-- The data remains in browser storage for the site. Import it once per device/browser profile. Once set up, use **Device settings** at the bottom to replace or remove the local copy. Clearing browser data also removes the lists. Keep a copy of the JSON.
-- This is a lookup reference, not a substitute for the official documentation and your site’s safety procedures.
+## Use it on your phone
+
+Open the app in your browser or add it to your home screen. Let the alarm list load once while online so you can look up alarms offline later.
+
+*Use this as a reference. Verify the remedy in the manual for your controller and follow your site’s safety procedures.*
 
 ## Data contract
 
