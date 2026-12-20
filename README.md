@@ -1,15 +1,7 @@
 # Robot Alarm Lookup
 
-A static installable web app for the FANUC R-30iB / R-30iB Mate and Yaskawa DX100 alarm references. No backend, dependencies, API key, or build command.
+A static installable web app for industrial robot alarm codes. No backend, dependencies, API key, or build command.
 
-## Publish on GitHub Pages
-
-1. Create or choose a GitHub repository. Upload **the contents of this ZIP**, preserving the assets folder, to the repository's root on its default branch. Include the empty `.nojekyll` file.
-2. In the repository’s **Settings → Pages**, choose **Deploy from a branch**. Select the default branch and **/(root)**, then save.
-3. Open the published Pages URL. Select **Import data** and choose the separately supplied `robot-alarms-data.json`. Do **not** commit or upload that data file to GitHub. The hosted site does not need it.
-4. To use the PWA, install it through the browser’s Install app button or menu when available. On iPhone, use Safari’s Share menu and Add to Home Screen. Open the app online at least once and import the data before using it offline.
-
-[GitHub's publishing-source instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## Search
 
@@ -19,9 +11,6 @@ A static installable web app for the FANUC R-30iB / R-30iB Mate and Yaskawa DX10
 - The data remains in browser storage for the site. Import it once per device/browser profile. Clearing browser data removes the imported lists. Keep a copy of the JSON.
 - This is a lookup reference, not a substitute for the official documentation and your site’s safety procedures.
 
-## Local test
-
-From the unzipped folder, run `python -m http.server 8000` and open `http://localhost:8000`. Use localhost rather than opening `index.html` from disk so offline caching and browser storage work. No need to copy the JSON into the web server folder; use the import button.
 
 ## Data contract
 
