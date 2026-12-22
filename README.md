@@ -24,7 +24,7 @@ The import is a JSON object with `schema: 1` and a `rows` array. Each row is an 
 
 ## To-do list
 
-Update json with Blue's nx series pdf.
-Add json to repo.
-Establish key/password gate.
-Fix alarms 46xx (no specified).
+1. Update json with Blue's nx series pdf.
+2. Add json to repo.
+3. Establish key/password gate.
+4. Fix alarms 46xx (no specified).
