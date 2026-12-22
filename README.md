@@ -19,3 +19,12 @@ Open the app in your browser or add it to your home screen. Let the alarm list l
 ## Data contract
 
 The import is a JSON object with `schema: 1` and a `rows` array. Each row is an array of nine strings: controller ID, code, type, message, contents, subcode, subcode meaning, cause, remedy. Use empty strings for unavailable fields and preserve leading zeros in codes. Importing replaces the previous pack on that browser.
+
+
+
+## To-do list
+
+Update json with Blue's nx series pdf.
+Add json to repo.
+Establish key/password gate.
+Fix alarms 46xx (no specified).
