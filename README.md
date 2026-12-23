@@ -40,5 +40,10 @@ The import is a JSON object with `schema: 2` and a `rows` array. Each row is an 
 - [x] Verify mobile functionality
 
 
-
+### Remaining
+- [ ] Test search accuracy on the spot
+- [ ] Test on multiple mobile devices
+- [ ] Test offline functionality in field
+- [ ] Test authentication expiration and code rotation
+- [ ] Gather feedback
 
