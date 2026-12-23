@@ -24,8 +24,8 @@ The import is a JSON object with `schema: 2` and a `rows` array. Each row is an 
 
 ## To-do list
 
-- [x] Add NX100 data to a private staging JSON.
-- [x] Separate FANUC, DX100 and NX100 in search.
+- [x] Add NX data to a private staging JSON.
+- [x] Separate Yellow and Blues in search.
 - [ ] Establish key/password gate.
 - [ ] Fix missing diagnostic details for DX100 46xx alarms.
 - [ ] Deploy the alarm JSON only after the gate is tested. Keep it out of the public repository.
