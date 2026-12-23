@@ -1,6 +1,6 @@
 # Robot Alarm Lookup
 
-**[Open the app](https://rgodd93.github.io/robot-alarm-lookup/)**
+**[Open the app](https://robot-alarm-crew-pilot.rgodd93.workers.dev)**
 
 A static installable web app for the big Yellow and Blue alarm references. No backend, dependencies, API key, or build command.
 
@@ -24,8 +24,21 @@ The import is a JSON object with `schema: 2` and a `rows` array. Each row is an 
 
 ## To-do list
 
-- [x] Add NX data to a private staging JSON.
-- [x] Separate Yellow and Blues in search.
-- [ ] Establish key/password gate.
-- [ ] Fix missing diagnostic details for DX100 46xx alarms.
-- [ ] Deploy the alarm JSON only after the gate is tested. Keep it out of the public repository.
+- [x] Extract Yellow and Blue NX DX alarm data
+- [x] Combine all alarm datasets into JSON
+- [x] Build searchable PWA with offline functionality
+- [x] Optimize desktop and mobile layouts
+- [x] Add All, Yellow, NX and DX filters
+- [x] Separate alarms by controller and subcode
+- [x] Fix incomplete DX 46xx alarms
+- [x] Deploy app to Cloudflare
+- [x] Establish crew-code authentication
+- [x] Configure 90-day access sessions
+- [x] Host JSON behind authentication
+- [x] Remove manual import and download buttons
+- [x] Verify protection of alarm data
+- [x] Verify mobile functionality
+
+
+
+
