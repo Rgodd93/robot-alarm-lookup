@@ -4,8 +4,6 @@
   const $=id=>document.getElementById(id);
   const file=$("file"), query=$("search"), results=$("results"), status=$("status"), notice=$("notice");
   const filters=[...document.querySelectorAll("[data-filter]")];
-  // Compatible with a cached search bundle that still uses the old Yaskawa ID.
-  const yaskawaKey=Object.hasOwn(controllers,"yaskawa") ? "yaskawa" : "dx100";
   const fmt=new Intl.NumberFormat();
   const narrow=matchMedia("(max-width: 600px)");
   const alarmPage=$("alarm-page");
@@ -53,17 +51,22 @@
     $("clear").hidden=!query.value;
     results.replaceChildren();
     shown=0;
+    const filteredCount=active==="all"?entries.length:entries.filter(e=>e.controller===active).length;
     groups=entries.length?search(entries, query.value, active):[];
     $("more").hidden=groups.length<=pageSize;
     if (!entries.length){status.textContent="";return;}
+    if (!filteredCount && active!=="all"){
+      status.textContent=controllers[active]+" data isn’t included in this file. Select All or import the updated alarm file in Device settings.";
+      return;
+    }
     if (!query.value.trim()){
-      status.textContent=fmt.format(entries.length)+" records loaded. Enter an alarm code or keyword to start.";
+      status.textContent=fmt.format(filteredCount)+" records loaded"+(active==="all"?"":" for "+controllers[active])+". Enter an alarm code or keyword to start.";
       return;
     }
     const count=groups.reduce((a,g)=>a+g.items.length,0);
     status.textContent=groups.length
       ? fmt.format(groups.length)+" "+(groups.length===1?"alarm":"alarms")+" · "+fmt.format(count)+" matching "+(count===1?"entry":"entries")
-      : "No alarms found. Try a shorter code or select All controllers.";
+      : "No alarms found. Try a shorter code or select All.";
     renderPage();
   }
   function addField(dl,label,value,allowBlank=false,block=false){
@@ -92,6 +95,7 @@
     alarmOpen={key:group.key,trigger};
     const first=group.items[0].entry;
     $("alarm-brand").textContent=controllers[first.controller];
+    $("alarm-brand").dataset.controller=first.controller;
     $("alarm-code").textContent=first.code;
     $("alarm-message").textContent=first.row[3];
     const parts=document.createDocumentFragment();
@@ -130,7 +134,9 @@
     const first=group.items[0].entry;
     const d=make("details"), sm=make("summary");
     const key=make("span",first.code,"code");
-    key.append(make("small",controllers[first.controller]));
+    const badge=make("small",controllers[first.controller],"controller-badge");
+    badge.dataset.controller=first.controller;
+    key.append(badge);
     const title=make("span",first.row[3],"alarm-title");
     title.append(make("small",group.items.length+" "+(group.items.length===1?"entry":"entries")+(first.s?" · Subcode "+first.row[5]:"")));
     sm.append(key,title);d.append(sm);
@@ -195,8 +201,7 @@
   $("clear").addEventListener("click",()=>{query.value="";clearTimeout(timer);refresh();query.focus();});
   $("more").addEventListener("click",renderPage);
   for(const b of filters) b.addEventListener("click",()=>{
-    const key=b.dataset.filter;
-    active=(key==="yaskawa"||key==="dx100") ? yaskawaKey : key;
+    active=b.dataset.filter;
     for(const c of filters)c.setAttribute("aria-pressed",String(c===b));
     clearTimeout(timer);refresh();
   });
@@ -211,7 +216,7 @@
     try{await e.prompt();}catch{inform("Use your browser menu to install the app.");}
   });
   window.addEventListener("appinstalled",()=>{$("install").hidden=true;});
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=6", {updateViaCache:"none"}).catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=7", {updateViaCache:"none"}).catch(()=>{});
   async function readPack(key){
     try {
       const p=await dataStore("readonly",s=>s.get(key));

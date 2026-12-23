@@ -10,9 +10,9 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/arm-icon-192.png">
 <link rel="icon" href="./assets/arm-icon-192.png">
-<link rel="stylesheet" href="./style.css?v=6">
-<script src="./search.js?v=6" defer></script>
-<script src="./app.js?v=6" defer></script>
+<link rel="stylesheet" href="./style.css?v=7">
+<script src="./search.js?v=7" defer></script>
+<script src="./app.js?v=7" defer></script>
 </head>
 <body>
 <header class="top"><div class="frame top-inner">
@@ -25,9 +25,10 @@
     <p class="lead">Search by code, message, cause, or remedy.</p>
     <div class="search-line"><label class="sr" for="search">Alarm code or keywords</label><input id="search" type="search" placeholder="Try SRVO-023, 0020 20, or encoder" maxlength="150" autocomplete="off" spellcheck="false"><button id="clear" hidden>Clear</button></div>
     <div class="filters" aria-label="Filter by controller" role="group">
-      <button type="button" data-filter="all" aria-pressed="true">All controllers</button>
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
       <button type="button" data-filter="fanuc" aria-pressed="false">FANUC</button>
-      <button type="button" data-filter="yaskawa" aria-pressed="false">Yaskawa</button>
+      <button type="button" data-filter="dx100" aria-pressed="false">DX100</button>
+      <button type="button" data-filter="nx100" aria-pressed="false">NX100</button>
     </div>
   </section>
   <p id="notice" class="notice" role="status"></p>

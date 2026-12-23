@@ -21,3 +21,11 @@
   .alarm-page .record dd{margin:0;font-size:1.05rem;line-height:1.46}
   .alarm-count{font-size:.85rem;color:var(--dim);margin:1rem 0 0}
 }
+
+/* Brand color cues; text labels identify the exact controller in every view. */
+.filters button[data-filter="fanuc"][aria-pressed="true"]{background:#f6ca51;border-color:#b48b22;color:#2a230d}
+.filters button[data-filter="dx100"][aria-pressed="true"],.filters button[data-filter="nx100"][aria-pressed="true"]{background:#175a97;border-color:#175a97;color:white}
+.code small.controller-badge,.alarm-brand[data-controller]{display:table;width:max-content;max-width:100%;padding:.16rem .4rem;border:1px solid transparent;border-radius:5px;margin-top:.22rem;font-weight:750;letter-spacing:.025em}
+.code small.controller-badge[data-controller="fanuc"],.alarm-brand[data-controller="fanuc"]{background:#fff2bd;border-color:#e6c56d;color:#604804}
+.code small.controller-badge[data-controller="dx100"],.code small.controller-badge[data-controller="nx100"],.alarm-brand[data-controller="dx100"],.alarm-brand[data-controller="nx100"]{background:#e1efff;border-color:#a9c9ec;color:#194d82}
+@media(max-width:600px){.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}.filters button{padding:.5rem .2rem;min-height:44px;font-size:.9rem;white-space:nowrap}.alarm-brand[data-controller]{padding:.35rem .6rem;margin-top:0}}

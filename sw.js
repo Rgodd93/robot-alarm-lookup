@@ -1,7 +1,7 @@
 "use strict";
 const scope = self.registration.scope;
 const prefix = "robot-alarm-lookup:" + scope + ":";
-const version = prefix + "v6";
+const version = prefix + "v7";
 const names = ["index.html","style.css?v=6","search.js?v=6","app.js?v=6","manifest.webmanifest","assets/arm-icon-192.png","assets/arm-icon-512.png"];
 const urls = names.map(name => new URL(name, scope).href);
 self.addEventListener("install", event => {

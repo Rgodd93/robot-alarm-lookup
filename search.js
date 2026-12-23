@@ -1,17 +1,20 @@
 "use strict";
 (() => {
-  const controllers = Object.freeze({fanuc:"FANUC", yaskawa:"Yaskawa"});
-  const controllerId = id => id === "dx100" ? "yaskawa" : id;
+  const controllers = Object.freeze({fanuc:"FANUC", dx100:"DX100", nx100:"NX100"});
+  // Schema 1 "yaskawa" was exclusively the DX100 data pack.
+  const controllerId = id => id === "yaskawa" ? "dx100" : id;
+  const isBlue = id => id === "dx100" || id === "nx100";
   const normalize = s => s.normalize("NFKC").toLowerCase().replace(/[‐‑‒–—−]/g,"-").replace(/\s+/g," ").trim();
   const compact = s => s.replace(/[^a-z0-9]/g,"");
   const limit = 50000;
   function validate(payload) {
-    if (!payload || payload.schema !== 1 || !Array.isArray(payload.rows) || !payload.rows.length || payload.rows.length > limit) {
+    if (!payload || ![1,2].includes(payload.schema) || !Array.isArray(payload.rows) || !payload.rows.length || payload.rows.length > limit) {
       throw new Error("Choose a valid Robot Alarm Lookup data file.");
     }
     for (const row of payload.rows) {
       if (!Array.isArray(row) || row.length !== 9 || row.some(v=>typeof v !== "string" || v.length > 40000) ||
-          !Object.hasOwn(controllers,controllerId(row[0])) || !row[1].trim() || !row[3].trim()) {
+          !Object.hasOwn(controllers,controllerId(row[0])) ||
+          (payload.schema === 2 && row[0] === "yaskawa") || (payload.schema === 1 && row[0] === "nx100") || !row[1].trim() || !row[3].trim()) {
         throw new Error("The data file contains an invalid alarm row.");
       }
     }
@@ -19,19 +22,24 @@
   }
   function index(rows) {
     return rows.map((original, i) => {
-      // Generalize the model name in displayed Yaskawa prose without touching the source pack.
-      const row = controllerId(original[0]) === "yaskawa"
-        ? original.map((v,j)=>j===0 ? "yaskawa" : [3,4,6,7,8].includes(j) ? v.replace(/\bDX[\s-]*100\b/gi,"controller") : v)
-        : original;
+      // Preserve manufacturer/model-specific source prose.
+      const row = original[0] === "yaskawa" ? ["dx100", ...original.slice(1)] : original;
       const [controller, code, type, message, contents, sub, subContents, cause, remedy] = row;
       const c = normalize(code), s = normalize(sub), title = normalize(message);
-      const name = normalize(controllers[controller]);
-      const numeric = controller === "yaskawa" ? c.replace(/^0+(?=\d)/,"") : "";
+      const name = normalize(controllers[controller] + (isBlue(controller) ? " Yaskawa Blue" : " Yellow"));
+      const numeric = isBlue(controller) ? c.replace(/^0+(?=\d)/,"") : "";
       const rangeMatch = /^kalm-(\d+)-kalm-(\d+)$/.exec(c);
       const range = rangeMatch && rangeMatch.slice(1).map(Number);
       const all = [c,compact(c),numeric,s,compact(s),title,name,type,contents,subContents,cause,remedy].map(normalize).join(" ");
       return { row, i, controller, code, c, key: controller+"|"+code, condensed:compact(c), numeric, s, title, all, range };
     });
+  }
+  function subMatches(s, query) {
+    if (s === query) return true;
+    if (!/^-?\d+$/.test(query)) return false;
+    if (/^-?\d+$/.test(s)) return Number(s) === Number(query);
+    const m = /^(-?\d+)\s+to\s+(-?\d+)$/.exec(s);
+    return !!m && Number(query) >= Number(m[1]) && Number(query) <= Number(m[2]);
   }
   function search(entries, input, filter="all") {
     filter=controllerId(filter);
@@ -46,11 +54,11 @@
     const groups = new Map();
     for (const e of entries) {
       if (filter!=="all" && e.controller!==filter) continue;
-      if (pair && (e.controller!=="yaskawa" || e.numeric!==pair[1].replace(/^0+(?=\d)/,"") || e.s!==pair[2])) continue;
+      if (pair && (!isBlue(e.controller) || e.numeric!==pair[1].replace(/^0+(?=\d)/,"") || !subMatches(e.s,pair[2]))) continue;
       const exact = e.c===q || (codeOnly && e.condensed===qShort) || (numeric!==null && e.numeric===numeric);
       const inRange = qRange && e.range && +qRange[1]>=e.range[0] && +qRange[1]<=e.range[1];
-      if (!exact && !inRange && !tokens.every(t=>e.all.includes(t))) continue;
-      let score = exact ? 1000 : inRange ? 900 : e.c.startsWith(q) ? 230 : 0;
+      if (!pair && !exact && !inRange && !tokens.every(t=>e.all.includes(t))) continue;
+      let score = pair || exact ? 1000 : inRange ? 900 : e.c.startsWith(q) ? 230 : 0;
       if (e.title.includes(q)) score+=100;
       if (e.s && (tokens.length>1 && tokens.at(-1)===e.s)) score+=125;
       for (const t of tokens) {
